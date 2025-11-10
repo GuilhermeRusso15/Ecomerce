@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ecommerce</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+</head>
+<body>
+    <header class="header">
+        <span class="material-symbols-outlined icon">home</span>
+        <div class="cart-icon-container">
+            <span class="material-symbols-outlined icon">shopping_cart_checkout</span>
+            <span id="cart-count" class="cart-count">0</span>
+        </div>
+    </header>
+
+    <main id="produto-card">
+    </main>
+
+    <div style="text-align: center; margin-bottom: 50px;">
+        <button id="btn-carregar-mais" class="btn-carregar">Carregar Mais Produtos</button>
+    </div>
+
+    <div id="carrinho-modal" class="modal">
+        <div class="modal-content carrinho-content">
+            <span class="close-btn-carrinho">&times;</span>
+            <h3>🛒 Seu Carrinho de Compras</h3>
+            <div id="carrinho-lista">
+                <p>Seu carrinho está vazio.</p>
+            </div>
+            <div id="carrinho-total">
+                <h4>Total: R$ <span id="carrinho-valor-total">0.00</span></h4>
+            </div>
+            <button id="btn-finalizar-carrinho" class="btn-comprar" style="margin-top: 20px;">
+                Finalizar Compra
+            </button>
+        </div>
+    </div>
+
+    <div id="compra-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h3>Finalizar Compra - Pagamento via PIX</h3>
+            <p>Escaneie o QR Code abaixo para efetuar o pagamento:</p>
+            <div id="qrcode-container">
+                <img id="qrcode-img" src="" alt="QR Code de Pagamento">
+            </div>
+            <p>Produto(s): <span id="modal-produto-nome"></span></p>
+            <p>Valor: R$ <span id="modal-produto-preco"></span></p>
+            <p style="font-size: 0.8rem; color: #777;">Escaneie o QR CODE</p>
+        </div>
+    </div>
+
+    <footer class="footer">SENAI - 2025 - Curso Programação Front End</footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
