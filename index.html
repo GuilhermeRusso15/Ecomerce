@@ -6,23 +6,53 @@
     <title>Ecommerce</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
 </head>
 <body>
     <header class="header">
-        <span class="material-symbols-outlined icon">home</span>
+        <div class="nav-icons">
+            <span class="material-symbols-outlined icon active-nav-icon" data-page="home" id="nav-home">home</span>
+            <span class="material-symbols-outlined icon" data-page="mapa" id="nav-mapa">location_on</span>
+            <span class="material-symbols-outlined icon" data-page="graficos" id="nav-graficos">bar_chart</span>
+        </div>
+        
         <div class="cart-icon-container">
             <span class="material-symbols-outlined icon">shopping_cart_checkout</span>
             <span id="cart-count" class="cart-count">0</span>
         </div>
     </header>
 
-    <main id="produto-card">
+    <main id="pagina-home" class="page-content active-page">
+        <div id="produto-card">
+            </div>
+        <div style="text-align: center; margin-bottom: 50px;">
+            <button id="btn-carregar-mais" class="btn-carregar">Carregar Mais Produtos</button>
+        </div>
     </main>
 
-    <div style="text-align: center; margin-bottom: 50px;">
-        <button id="btn-carregar-mais" class="btn-carregar">Carregar Mais Produtos</button>
-    </div>
+    <section id="pagina-mapa" class="page-content">
+        <h2>📍 Sua localização </h2>
+        <div id="map-container">
+            <div id="mapa-leaflet"></div>
+        </div>
+        <button id="btn-localizar" class="btn-carregar" style="width: 250px; margin: 20px auto;">
+            <span class="material-symbols-outlined" style="vertical-align: middle;">my_location</span>
+            Localizar Minha Posição
+        </button>
+    </section>
 
+    <section id="pagina-graficos" class="page-content">
+        <h2>📈 Análise de Vendas por Produto</h2>
+        <div class="grafico-wrapper">
+            <h3>Produto 1: Cesta de Frutas Frescas (Vendas por Unidade)</h3>
+            <canvas id="grafico-produto-1"></canvas>
+        </div>
+        <div class="grafico-wrapper">
+            <h3>Produto 2: Melancia Gigante (Receita em R$)</h3>
+            <canvas id="grafico-produto-2"></canvas>
+        </div>
+    </section>
+    
     <div id="carrinho-modal" class="modal">
         <div class="modal-content carrinho-content">
             <span class="close-btn-carrinho">&times;</span>
@@ -55,6 +85,8 @@
 
     <footer class="footer">SENAI - 2025 - Curso Programação Front End</footer>
 
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

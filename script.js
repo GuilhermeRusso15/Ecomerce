@@ -6,7 +6,7 @@ let carrinho = [];
 const container = document.getElementById("produto-card");
 const btnCarregarMais = document.getElementById("btn-carregar-mais");
 
-// NOVOS ELEMENTOS DO CARRINHO
+// Variáveis do Carrinho
 const carrinhoModal = document.getElementById("carrinho-modal");
 const carrinhoLista = document.getElementById("carrinho-lista");
 const carrinhoTotalSpan = document.getElementById("carrinho-valor-total");
@@ -14,7 +14,12 @@ const cartIconContainer = document.querySelector(".cart-icon-container");
 const closeBtnCarrinho = document.querySelector(".close-btn-carrinho");
 const btnFinalizarCarrinho = document.getElementById("btn-finalizar-carrinho");
 
-// --- PRODUTOS GENÉRICOS (FRUTAS E LEGUMES) ---
+// Variáveis de Navegação e Mapa/Gráficos
+const navIcons = document.querySelectorAll('.nav-icons .icon');
+const btnLocalizar = document.getElementById('btn-localizar');
+let map; 
+
+// --- PRODUTOS GENÉRICOS ---
 const produtosGenericos = [
     {
         id: 'g1', title: 'Cesta de Frutas Frescas', description: 'Uma seleção de frutas frescas e saborosas da estação, rica em vitaminas.', price: 19.99, rating: 4.8,
@@ -38,17 +43,181 @@ const produtosGenericos = [
     }
 ];
 
-/** Função para atualizar o contador de itens no carrinho **/
+// --- FUNÇÕES DE NAVEGAÇÃO ENTRE PÁGINAS ---
+function showPage(pageId) {
+    document.querySelectorAll('.page-content').forEach(page => {
+        page.classList.remove('active-page');
+    });
+
+    navIcons.forEach(icon => {
+        icon.classList.remove('active-nav-icon');
+    });
+
+    const targetPage = document.getElementById(`pagina-${pageId}`);
+    if (targetPage) {
+        targetPage.classList.add('active-page');
+    }
+
+    const targetIcon = document.getElementById(`nav-${pageId}`);
+    if (targetIcon) {
+        targetIcon.classList.add('active-nav-icon');
+    }
+
+    if (pageId === 'mapa' && !map) {
+        inicializarMapaLeaflet();
+    }
+    if (pageId === 'graficos') {
+        renderizarGraficos();
+    }
+}
+
+function anexarEventosNavegacao() {
+    navIcons.forEach(icon => {
+        icon.addEventListener('click', function() {
+            const pageId = this.getAttribute('data-page');
+            showPage(pageId);
+        });
+    });
+}
+
+// --- GEOLOCALIZAÇÃO E MAPA LEAFLET ---
+function inicializarMapaLeaflet() {
+    if (map) return; 
+
+    const latPadrao = -23.55052;
+    const lonPadrao = -46.63330;
+
+    map = L.map('mapa-leaflet').setView([latPadrao, lonPadrao], 13);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    L.marker([latPadrao, lonPadrao]).addTo(map)
+        .bindPopup('Localização Padrão').openPopup();
+}
+
+function obterLocalizacaoUsuario() {
+    if (!navigator.geolocation) {
+        alert('Seu navegador não suporta Geolocalização.');
+        return;
+    }
+
+    btnLocalizar.disabled = true;
+    btnLocalizar.textContent = 'Aguardando localização...';
+
+    navigator.geolocation.getCurrentPosition(
+        (position) => {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+
+            map.setView([lat, lon], 16);
+
+            // Adiciona um novo marcador (simples)
+            L.marker([lat, lon]).addTo(map)
+                .bindPopup('Você está aqui!').openPopup();
+
+            btnLocalizar.disabled = false;
+            btnLocalizar.innerHTML = '<span class="material-symbols-outlined" style="vertical-align: middle;">my_location</span> Localizar Minha Posição';
+        },
+        (error) => {
+            console.error("Erro na geolocalização:", error);
+            alert(`Erro ao obter localização: ${error.message}`);
+            btnLocalizar.disabled = false;
+            btnLocalizar.innerHTML = '<span class="material-symbols-outlined" style="vertical-align: middle;">my_location</span> Localizar Minha Posição';
+        }
+    );
+}
+
+// --- GRÁFICOS ---
+const dadosVendasProduto1 = [
+    { mes: 'Jan', vendas: 120 },
+    { mes: 'Fev', vendas: 150 },
+    { mes: 'Mar', vendas: 90 },
+    { mes: 'Abr', vendas: 180 },
+    { mes: 'Mai', vendas: 210 },
+    { mes: 'Jun', vendas: 160 }
+];
+
+const dadosVendasProduto2 = [
+    { mes: 'Jan', vendas: 45 },
+    { mes: 'Fev', vendas: 60 },
+    { mes: 'Mar', vendas: 75 },
+    { mes: 'Abr', vendas: 50 },
+    { mes: 'Mai', vendas: 90 },
+    { mes: 'Jun', vendas: 105 }
+];
+
+function renderizarGraficos() {
+    Chart.getChart('grafico-produto-1')?.destroy();
+    Chart.getChart('grafico-produto-2')?.destroy();
+
+    const ctx1 = document.getElementById('grafico-produto-1').getContext('2d');
+    new Chart(ctx1, {
+        type: 'bar',
+        data: {
+            labels: dadosVendasProduto1.map(d => d.mes),
+            datasets: [{
+                label: 'Unidades Vendidas',
+                data: dadosVendasProduto1.map(d => d.vendas),
+                backgroundColor: 'rgba(75, 192, 192, 0.8)',
+                borderColor: 'rgba(75, 192, 192, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Vendas (Unidades)'
+                    }
+                }
+            }
+        }
+    });
+
+    const ctx2 = document.getElementById('grafico-produto-2').getContext('2d');
+    new Chart(ctx2, {
+        type: 'line',
+        data: {
+            labels: dadosVendasProduto2.map(d => d.mes),
+            datasets: [{
+                label: 'Receita (R$)',
+                data: dadosVendasProduto2.map(d => d.vendas * 25.00),
+                backgroundColor: 'rgba(255, 99, 132, 0.4)',
+                borderColor: 'rgba(255, 99, 132, 1)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.3
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Receita (R$)'
+                    }
+                }
+            }
+        }
+    });
+}
+
+// --- FUNÇÕES DE CARRINHO E PIX (Mantidas) ---
+
 function atualizarContadorCarrinho() {
     const totalItens = carrinho.reduce((total, item) => total + item.quantidade, 0);
     document.getElementById('cart-count').textContent = totalItens;
 }
 
-// --- FUNÇÕES DO MODAL CARRINHO ---
-
-/** Função para renderizar os itens do carrinho no modal **/
 function renderizarCarrinho() {
-    carrinhoLista.innerHTML = ''; // Limpa a lista atual
+    carrinhoLista.innerHTML = '';
     let totalGeral = 0;
 
     if (carrinho.length === 0) {
@@ -61,7 +230,6 @@ function renderizarCarrinho() {
     btnFinalizarCarrinho.style.display = 'block';
 
     carrinho.forEach(item => {
-        // Correção de preço: Garante que o item.preco seja tratado como número
         const precoUnitario = parseFloat(item.preco); 
         const subtotal = item.quantidade * precoUnitario;
         totalGeral += subtotal;
@@ -75,22 +243,18 @@ function renderizarCarrinho() {
         carrinhoLista.innerHTML += itemHtml;
     });
 
-    // Atualiza o valor total no modal
     carrinhoTotalSpan.textContent = totalGeral.toFixed(2);
 }
 
-/** Função para abrir o modal do carrinho **/
 function abrirModalCarrinho() {
-    renderizarCarrinho(); // Garante que a lista esteja atualizada
+    renderizarCarrinho();
     carrinhoModal.style.display = "block";
 }
 
-/** Função para fechar o modal do carrinho **/
 function fecharModalCarrinho() {
     carrinhoModal.style.display = "none";
 }
 
-/** Função para anexar eventos de clique ao botão "Adicionar ao Carrinho" **/
 function anexarEventosCarrinho() {
     const botoesCarrinho = document.querySelectorAll(".btn-carrinho");
 
@@ -98,8 +262,6 @@ function anexarEventosCarrinho() {
         button.addEventListener('click', function() {
             const produtoId = this.getAttribute('data-id');
             const produtoNome = this.getAttribute('data-nome');
-            
-            // Garante que o preço seja float para cálculos futuros
             const produtoPreco = parseFloat(this.getAttribute('data-preco'));
 
             const itemExistente = carrinho.find(item => item.id == produtoId);
@@ -110,19 +272,16 @@ function anexarEventosCarrinho() {
                 carrinho.push({
                     id: produtoId,
                     nome: produtoNome,
-                    // Armazena o preço como número float
                     preco: produtoPreco, 
                     quantidade: 1
                 });
             }
 
             atualizarContadorCarrinho();
-            console.log("Carrinho atualizado:", carrinho);
         });
     });
 }
 
-/** Função para anexar eventos de clique aos botões "Comprar (Pix)" e Modal com QR Code **/
 function anexarEventosModalPix() {
     const modal = document.getElementById("compra-modal");
     const closeBtn = document.querySelector(".close-btn");
@@ -130,10 +289,10 @@ function anexarEventosModalPix() {
     const produtoPrecoSpan = document.getElementById("modal-produto-preco");
     const qrcodeImg = document.getElementById("qrcode-img");
 
+    // A função só afeta botões com a classe .btn-comprar que NÃO tenham o ID btn-localizar.
     const botoesComprar = document.querySelectorAll(".btn-comprar");
 
     botoesComprar.forEach(button => {
-        // Ignora o botão de finalizar compra do carrinho
         if (button.id === "btn-finalizar-carrinho") return;
 
         button.addEventListener('click', function() {
@@ -156,13 +315,11 @@ function anexarEventosModalPix() {
         });
     });
 
-    // Fecha o modal PIX ao clicar no 'x'
     closeBtn.onclick = function() {
         modal.style.display = "none";
         qrcodeImg.src = '';
     }
 
-    // Fecha o modal PIX ao clicar fora dele
     window.onclick = function(event) {
         if (event.target == modal) {
             modal.style.display = "none";
@@ -171,49 +328,36 @@ function anexarEventosModalPix() {
     }
 }
 
-// --- Lógica de Finalizar Compra (do carrinho para o PIX) ---
-
 function anexarEventoFinalizarCarrinho() {
     btnFinalizarCarrinho.addEventListener('click', () => {
         if (carrinho.length === 0) return;
 
-        // Calcula o total geral e a lista de produtos
-        // Nota: Garante que item.preco seja tratado como número float
         const totalGeral = carrinho.reduce((acc, item) => acc + (parseFloat(item.preco) * item.quantidade), 0);
         const listaProdutos = carrinho.map(item => `${item.quantidade}x ${item.nome}`).join(', ');
 
         fecharModalCarrinho();
 
-        // Reutiliza o modal PIX
         const modal = document.getElementById("compra-modal");
         const produtoNomeSpan = document.getElementById("modal-produto-nome");
         const produtoPrecoSpan = document.getElementById("modal-produto-preco");
         const qrcodeImg = document.getElementById("qrcode-img");
 
-        // 1. Preenche o modal com os dados do carrinho
-        // Limita a descrição para não estourar o QR Code ou a tela
         produtoNomeSpan.textContent = listaProdutos.length > 80 ? listaProdutos.substring(0, 77) + '...' : listaProdutos;
         produtoPrecoSpan.textContent = totalGeral.toFixed(2);
 
-        // 2. Simula o conteúdo do PIX
         const dadosPix = encodeURIComponent(
             `PIX E-commerce - Chave: 11999999999 | Valor: R$${totalGeral.toFixed(2)} | Pedido: ${listaProdutos.substring(0, 50)}...`
         );
 
-        // 3. Monta a URL da API do QR Code
         const apiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${dadosPix}`;
 
-        // 4. Define o SRC da imagem
         qrcodeImg.src = apiUrl;
         qrcodeImg.alt = `QR Code para a compra total de R$ ${totalGeral.toFixed(2)}`;
 
-        // Exibe o modal PIX
         modal.style.display = "block";
     });
 }
 
-
-/** Função que renderiza os cards e anexa a lógica de eventos **/
 function renderizarProdutos(produtosApi) {
     let htmlContent = '';
 
@@ -222,7 +366,6 @@ function renderizarProdutos(produtosApi) {
 
     for(let i = 0; i < produtosParaExibir; i++){
         const produto = todosOsProdutos[i];
-        // Garantindo que o preço seja formatado corretamente e armazenado no data-preco
         const precoFormatado = produto.price ? produto.price.toFixed(2) : 'N/A';
         const ratingFormatado = produto.rating ? produto.rating : 'N/A';
 
@@ -249,27 +392,19 @@ function renderizarProdutos(produtosApi) {
     }
     container.innerHTML = htmlContent;
 
-    // Atualiza a visibilidade do botão 'Carregar Mais'
     if (produtosExibidos >= todosOsProdutos.length) {
         btnCarregarMais.style.display = 'none';
     } else {
         btnCarregarMais.style.display = 'block';
     }
 
-    // Reanexa a lógica dos botões aos novos elementos
     anexarEventosModalPix();
     anexarEventosCarrinho();
 }
 
-// --- Anexa evento de clique ao ícone do carrinho ---
-
 function anexarEventosIconeCarrinho() {
     cartIconContainer.addEventListener('click', abrirModalCarrinho);
-
-    // Fecha o modal do carrinho ao clicar no 'x'
     closeBtnCarrinho.onclick = fecharModalCarrinho;
-
-    // Fecha o modal do carrinho ao clicar fora
     window.addEventListener('click', function(event) {
         if (event.target == carrinhoModal) {
             fecharModalCarrinho();
@@ -278,7 +413,7 @@ function anexarEventosIconeCarrinho() {
 }
 
 
-/** busca os dados da api e inicializa **/
+/** bloco principal **/
 fetch("https://dummyjson.com/products?limit=100")
     .then(res => {
         if (!res.ok) {
@@ -287,23 +422,26 @@ fetch("https://dummyjson.com/products?limit=100")
         return res.json();
     })
     .then(data => {
-        todosProdutos = data.products; // Armazena produtos da API
-        renderizarProdutos(todosProdutos); // Renderiza a primeira leva
+        todosProdutos = data.products; 
+        renderizarProdutos(todosProdutos); 
 
-        // Inicializa os eventos principais
+        // Inicialização de todas as funcionalidades
         anexarEventosIconeCarrinho();
         anexarEventoFinalizarCarrinho();
+        
+        // NOVO: Inicializa a navegação e o evento CORRIGIDO do mapa
+        showPage('home'); 
+        anexarEventosNavegacao();
+        btnLocalizar.addEventListener('click', obterLocalizacaoUsuario); // Evento exclusivo
 
-        // Adiciona evento ao botão Carregar Mais
         btnCarregarMais.addEventListener('click', () => {
-            produtosExibidos += produtosPorVez; // Incrementa a contagem
-            renderizarProdutos(todosProdutos); // Renderiza com a nova contagem
+            produtosExibidos += produtosPorVez; 
+            renderizarProdutos(todosProdutos);
         });
     })
     /** tratamento de exeções **/
     .catch(error =>{
         console.error("Erro ao carregar produtos da API:", error);
-        // Em caso de erro, renderiza apenas os genéricos
         todosProdutos = [];
         renderizarProdutos(todosProdutos);
         container.insertAdjacentHTML('afterbegin', '<p style="text-align: center; color: orange; margin-bottom: 20px;">Não foi possível carregar produtos da API, exibindo itens genéricos.</p>');
